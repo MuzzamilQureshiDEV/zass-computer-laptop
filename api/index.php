@@ -76,7 +76,11 @@ $fail = function (string $title, string $body): never {
 
 if (! getenv('APP_KEY')) {
     $fail('APP_KEY is missing', 'Add an <b>APP_KEY</b> environment variable in Vercel → Settings → Environment Variables '
-        .'(tick <b>Production</b>), then open Deployments and <b>Redeploy</b> the latest one.');
+        .'(tick <b>Production</b>), then open Deployments and <b>Redeploy</b> the latest one.'
+        // Names only, never values — tells us whether Vercel's variables reach PHP at all.
+        .'<br><small style="color:#666">Diagnostics: Vercel system vars '.(getenv('VERCEL') ? 'visible' : 'NOT visible')
+        .' · ADMIN_EMAIL '.(getenv('ADMIN_EMAIL') ? 'set' : 'missing')
+        .' · ADMIN_PASSWORD '.(getenv('ADMIN_PASSWORD') ? 'set' : 'missing').'</small>');
 }
 
 foreach (['bootstrap', 'storage/app/public', 'storage/framework/cache/data', 'storage/framework/views', 'storage/framework/sessions', 'storage/logs'] as $dir) {
