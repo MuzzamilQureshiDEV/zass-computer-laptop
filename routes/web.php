@@ -12,6 +12,7 @@ Route::get('/category/{category:slug}', [StoreController::class, 'category'])->n
 Route::get('/brand/{brand:slug}', [StoreController::class, 'brand'])->name('brand');
 Route::get('/product/{product:slug}', [StoreController::class, 'product'])->name('product');
 Route::view('/visit-us', 'store.visit')->name('visit');
+Route::post('/visit-us/message', [\App\Http\Controllers\InquiryController::class, 'store'])->middleware('throttle:5,1')->name('visit.message');
 Route::get('/wishlist', [StoreController::class, 'wishlist'])->name('wishlist');
 Route::get('/page/{page:slug}', [StoreController::class, 'page'])->name('page');
 Route::get('/search/suggest', [StoreController::class, 'suggest'])->middleware('throttle:60,1')->name('suggest');

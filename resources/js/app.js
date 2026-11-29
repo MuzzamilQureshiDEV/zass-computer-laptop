@@ -456,14 +456,64 @@ if (!HTMLScriptElement.supports?.('speculationrules')) {
     }
 
     const form = $('[data-visit-form]', page);
-    form?.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const d = new FormData(form);
-      const laptop = d.get('laptop').trim();
-      const lines = [`Hi Zass, I need help with: ${d.get('topic')}`, `Name: ${d.get('name').trim()}`];
-      if (laptop) lines.push(`Laptop: ${laptop}`);
-      lines.push('', d.get('message').trim());
-      window.open(`https://wa.me/${form.dataset.wa}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
-    });
+    // Sends the form to the shop's WhatsApp from the server. If the shop hasn't connected a
+    // WhatsApp service yet, the message is still saved and WhatsApp opens with it filled in.
+    if (form) {
+      const fields = $('.msg__fields', form);
+      const done = $('[data-msg-done]', form);
+      const err = $('[data-msg-error]', form);
+      const send = $('[data-msg-send]', form);
+      const sendLabel = $('span', send);
+
+      const waFallback = (d) => {
+        const laptop = d.get('laptop').trim();
+        const lines = [`Hi Zass, I need help with: ${d.get('topic')}`, `Name: ${d.get('name').trim()}`, `Phone: ${d.get('phone').trim()}`];
+        if (laptop) lines.push(`Laptop: ${laptop}`);
+        lines.push('', d.get('message').trim());
+        window.open(`https://wa.me/${form.dataset.wa}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
+      };
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const d = new FormData(form);
+        err.hidden = true;
+        send.disabled = true;
+        sendLabel.textContent = 'Sending…';
+        try {
+          const res = await fetch(form.action, { method: 'POST', body: d, headers: { Accept: 'application/json', 'X-CSRF-TOKEN': csrf() } });
+          const json = await res.json().catch(() => ({}));
+          if (res.status === 422) {
+            err.textContent = Object.values(json.errors || {})[0]?.[0] || 'Please check the form.';
+            err.hidden = false;
+            return;
+          }
+          if (res.status === 429) {
+            err.textContent = 'Too many messages in a row — please wait a minute and try again.';
+            err.hidden = false;
+            return;
+          }
+          if (!res.ok) throw new Error(res.status);
+          if (!json.sent) waFallback(d);
+        } catch {
+          waFallback(d); // network or server trouble: still get the message to the shop
+        } finally {
+          send.disabled = false;
+          sendLabel.textContent = 'Send message';
+        }
+        if (!err.hidden) return;
+        $('[data-done-name]', done).textContent = d.get('name').trim();
+        $('[data-done-phone]', done).textContent = d.get('phone').trim();
+        fields.hidden = true;
+        done.hidden = false;
+        done.focus();
+      });
+
+      $('[data-msg-again]', form)?.addEventListener('click', () => {
+        form.reset();
+        done.hidden = true;
+        fields.hidden = false;
+        $('#vMsg', form).focus();
+      });
+    }
   }
 }

@@ -35,4 +35,18 @@ return [
         ],
     ],
 
+    // Form messages from the Visit store page → the shop's WhatsApp (see App\Support\WhatsApp).
+    'whatsapp' => [
+        'token' => env('WHATSAPP_TOKEN'),
+        'phone_number_id' => env('WHATSAPP_PHONE_NUMBER_ID'),
+        'template' => env('WHATSAPP_TEMPLATE'),          // e.g. new_inquiry with 5 variables: topic, name, phone, laptop, message
+        'template_lang' => env('WHATSAPP_TEMPLATE_LANG', 'en'),
+        'version' => env('WHATSAPP_API_VERSION', 'v21.0'),
+        'to' => env('WHATSAPP_NOTIFY_TO'),               // defaults to the WhatsApp number in Store settings
+    ],
+
+    'callmebot' => [
+        'apikey' => env('CALLMEBOT_APIKEY'),
+    ],
+
 ];

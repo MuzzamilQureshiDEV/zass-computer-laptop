@@ -165,9 +165,11 @@
     <section class="visit-sec" aria-labelledby="msgTitle">
         <span class="visit-tag"><svg class="ic"><use href="#i-chat"/></svg> Send a message</span>
         <h2 id="msgTitle" class="visit-sec__title">Tell us what you need.</h2>
-        <p class="visit-sec__sub">Pick a topic, add a few details and it opens straight in WhatsApp — no forms lost in an inbox.</p>
+        <p class="visit-sec__sub">Pick a topic, add a few details and hit send — it lands straight in our WhatsApp and we reply to your number.</p>
 
-        <form class="msg" data-visit-form data-wa="{{ $waNumber }}">
+        <form class="msg" data-visit-form data-wa="{{ $waNumber }}" method="post" action="{{ route('visit.message') }}">
+            @csrf
+            <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
             <fieldset class="msg__topics">
                 <legend class="sr-only">Topic</legend>
                 @foreach ($topics as $key => [$label, $icon])
@@ -193,17 +195,30 @@
                 <div class="msg__fields">
                     <div class="field">
                         <label for="vName">Your name <span aria-hidden="true">*</span></label>
-                        <input class="input" id="vName" name="name" required autocomplete="name" placeholder="e.g. Ali Raza">
+                        <input class="input" id="vName" name="name" required autocomplete="name" placeholder="e.g. Ali Raza" value="{{ old('name') }}">
                     </div>
                     <div class="field">
+                        <label for="vPhone">Your WhatsApp number <span aria-hidden="true">*</span></label>
+                        <input class="input" id="vPhone" name="phone" type="tel" inputmode="tel" required autocomplete="tel" placeholder="e.g. 0300 1234567" value="{{ old('phone') }}">
+                    </div>
+                    <div class="field field--full">
                         <label for="vLaptop">Laptop model <small>(optional)</small></label>
                         <input class="input" id="vLaptop" name="laptop" placeholder="e.g. HP Victus 15, Lenovo T480">
                     </div>
                     <div class="field field--full">
                         <label for="vMsg">How can we help? <span aria-hidden="true">*</span></label>
-                        <textarea class="input" id="vMsg" name="message" rows="4" required placeholder="Budget, what you'll use it for, or the part you need…"></textarea>
+                        <textarea class="input" id="vMsg" name="message" rows="4" required placeholder="Budget, what you'll use it for, or the part you need…">{{ old('message') }}</textarea>
                     </div>
-                    <button class="btn btn--wa field--full" type="submit"><svg class="ic"><use href="#i-chat"/></svg> Send on WhatsApp</button>
+                    <p class="msg__error field--full" data-msg-error hidden></p>
+                    <button class="btn btn--wa field--full" type="submit" data-msg-send><svg class="ic"><use href="#i-chat"/></svg> <span>Send message</span></button>
+                    <p class="msg__fine field--full">Goes straight to the shop’s WhatsApp ({{ $waShown }}). We only use your number to reply.</p>
+                </div>
+
+                <div class="msg__done" data-msg-done hidden tabindex="-1">
+                    <span class="msg__done-ic"><svg class="ic"><use href="#i-check"/></svg></span>
+                    <h3>Message sent<span class="dot-red">.</span></h3>
+                    <p>Thanks <b data-done-name></b> — your message is with the shop. We’ll reply on WhatsApp at <b data-done-phone></b>, usually within a few hours in store hours.</p>
+                    <button class="btn btn--ghost" type="button" data-msg-again>Send another message</button>
                 </div>
             </div>
         </form>

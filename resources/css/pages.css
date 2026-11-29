@@ -323,6 +323,19 @@ textarea.input { padding: 12px 14px; min-height: 96px; resize: vertical; }
 .msg__fields .btn { width: 100%; }
 
 :root[data-theme="dark"] .visit-hero__copy,
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.msg { position: relative; }
+.msg__error { margin: 0; padding: 10px 12px; border-radius: 10px; font-size: 14px; font-weight: 600; color: var(--danger); background: color-mix(in srgb, var(--danger) 9%, transparent); }
+.msg__fine { margin: -4px 0 0; font-size: 12.5px; color: var(--muted); text-align: center; }
+.msg__fields .btn[disabled] { opacity: .75; cursor: progress; }
+.msg__done { display: grid; align-content: center; justify-items: start; gap: 6px; padding: 32px 28px; border-radius: var(--r-lg); background: var(--card); border: 1px solid var(--line); outline: none; }
+.msg__done-ic { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: #16a34a; color: #fff; animation: done-pop .45s cubic-bezier(.2,1.4,.4,1) both; }
+.msg__done-ic .ic { width: 26px; height: 26px; }
+.msg__done h3 { margin: 10px 0 0; font-size: 30px; }
+.msg__done p { margin: 0 0 14px; max-width: 460px; color: var(--muted); }
+.msg__done b { color: var(--fg-strong); }
+@keyframes done-pop { from { transform: scale(.4); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .msg__done-ic { animation: none; } }
 :root[data-theme="dark"] .msg__next,
 :root[data-theme="dark"] .hours li.is-today,
 :root[data-theme="dark"] .topic input:checked + span { background: #050608; border-color: var(--line); }

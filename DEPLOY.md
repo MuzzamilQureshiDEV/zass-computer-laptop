@@ -98,3 +98,28 @@ throw-away SQLite copy with the demo catalogue: orders, admin edits and uploaded
 whenever Vercel starts a fresh instance. For a real shop, add a database in **Storage → Create
 Database → Neon (Postgres)** — its `POSTGRES_URL` is picked up automatically — and keep in mind
 product photos still need permanent storage (e.g. S3 / Cloudflare R2), or use Hostinger above.
+
+---
+
+## Form messages to WhatsApp (Visit store page)
+
+Every message from the "Tell us what you need" form is saved under **Admin → Enquiries**
+(with a Reply-on-WhatsApp button). To also have it **pushed to the shop's WhatsApp**
+(the number in Store settings), connect one service — set the variables in Vercel
+(Settings → Environment Variables) or in `.env` on Hostinger. Until one is set, the form
+opens WhatsApp on the customer's phone with the message filled in, like before.
+
+**Option A — WhatsApp Cloud API (Meta, official, free tier)**
+1. developers.facebook.com → My Apps → Create app → *Business* → add the **WhatsApp** product.
+2. In WhatsApp → API Setup, add a sender number (a spare SIM — a number used in the WhatsApp
+   app can't also be the API sender) and add the shop number `+92 349 0950536` as a recipient.
+3. Create a permanent token: Business settings → System users → add → Generate token with
+   `whatsapp_business_messaging`.
+4. WhatsApp Manager → Message templates → create a **Utility** template named `new_inquiry`,
+   language English, body for example:
+   `New website enquiry. Topic: {{1}}. Name: {{2}}. Phone: {{3}}. Laptop: {{4}}. Message: {{5}}`
+5. Set `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` and `WHATSAPP_TEMPLATE=new_inquiry`, then redeploy.
+
+**Option B — CallMeBot (free, personal use)**
+From the shop's WhatsApp, send `I allow callmebot to send me messages` to the number shown on
+callmebot.com/blog/free-api-whatsapp-messages, then set `CALLMEBOT_APIKEY` to the key it replies with.
