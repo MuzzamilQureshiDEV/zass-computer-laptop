@@ -32,7 +32,7 @@ class InquiryController extends Controller
             'Topic' => $data['topic'],
             'Name' => $data['name'],
             'Phone' => $data['phone'],
-            'Laptop' => $data['laptop'] ?: '—',
+            'Laptop' => ($data['laptop'] ?? null) ?: '—',
             'Message' => $data['message'],
         ]);
         $inquiry->update(['notified_via' => $via]);
