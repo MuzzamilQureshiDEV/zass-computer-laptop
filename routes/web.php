@@ -27,3 +27,8 @@ Route::get('/order/{order}', [CheckoutController::class, 'thanks'])->middleware(
 Route::get('/track', [CheckoutController::class, 'track'])->middleware('throttle:30,1')->name('track');
 
 Route::get('/admin/invoice/{order}', [CheckoutController::class, 'invoice'])->middleware('auth')->name('admin.invoice');
+
+// Uploaded photos when the host has no public/storage link (e.g. Vercel). Normal hosting serves these as static files.
+Route::get('/storage/{path}', fn (string $path) => \Illuminate\Support\Facades\Storage::disk('public')->exists($path)
+    ? \Illuminate\Support\Facades\Storage::disk('public')->response($path, null, ['Cache-Control' => 'public, max-age=31536000, immutable'])
+    : abort(404))->where('path', '.*')->name('storage.file');

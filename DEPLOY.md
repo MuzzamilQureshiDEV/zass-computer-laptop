@@ -80,3 +80,21 @@ php artisan serve        # http://127.0.0.1:8000  ·  admin at /admin
 php artisan test         # 7 feature tests: storefront, checkout, stock, admin access
 ```
 Local admin login: the `ADMIN_EMAIL` / `ADMIN_PASSWORD` values in your local `.env`.
+
+---
+
+## Deploying on Vercel instead
+
+`vercel.json` + `api/index.php` run the app on Vercel's community PHP runtime (`vercel-php`, PHP 8.3).
+
+1. Import the GitHub repo in Vercel. Leave the build settings alone — `vercel.json` sets them.
+2. **Settings → Environment Variables** (Production), then **Redeploy**:
+   - `APP_KEY` — run `php artisan key:generate --show` on your PC and paste the whole `base64:…` value
+   - `ADMIN_EMAIL` and `ADMIN_PASSWORD` (10+ characters) — your admin login
+3. Open the site. The first visit after a deploy takes a few seconds while it sets up.
+
+**Limits on Vercel:** the disk is temporary. Without a database add-on the store runs on a
+throw-away SQLite copy with the demo catalogue: orders, admin edits and uploaded photos are lost
+whenever Vercel starts a fresh instance. For a real shop, add a database in **Storage → Create
+Database → Neon (Postgres)** — its `POSTGRES_URL` is picked up automatically — and keep in mind
+product photos still need permanent storage (e.g. S3 / Cloudflare R2), or use Hostinger above.
