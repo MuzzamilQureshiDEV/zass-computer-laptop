@@ -12,7 +12,7 @@ class Settings
         'store_name' => 'Zass Computers & Laptops',
         'tagline' => 'Laptops, laptop parts & upgrades',
         'phone' => '+92 21 32270823',
-        'whatsapp' => '923000000000',
+        'whatsapp' => '923490950536',
         'email' => 'info@zasscomputers.pk',
         'address' => 'Shop GE 25–27, Ground Floor, Techno City Mall, Hasrat Mohani Road (off I.I. Chundrigar Road), New Chali, Karachi, 74000',
         'hours' => 'Mon–Sat · 11 AM – 9 PM',

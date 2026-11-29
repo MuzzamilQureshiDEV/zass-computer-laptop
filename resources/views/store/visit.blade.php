@@ -5,6 +5,8 @@
 
     $waNumber = preg_replace('/\D/', '', $settings['whatsapp']);
     $wa = 'https://wa.me/'.$waNumber;
+    // 923490950536 → +92 349 0950536
+    $waShown = preg_match('/^92(\d{3})(\d+)$/', $waNumber, $m) ? "+92 {$m[1]} {$m[2]}" : '+'.$waNumber;
     $tel = 'tel:'.preg_replace('/[^\d+]/', '', $settings['phone']);
     [$lat, $lng] = array_map('floatval', array_pad(explode(',', (string) ($settings['map_pin'] ?? '')), 2, 0));
     $hasPin = $lat != 0 && $lng != 0;
@@ -61,7 +63,7 @@
             <li>
                 <a class="channel channel--wa" href="{{ $wa }}" target="_blank" rel="noopener">
                     <span class="channel__ic"><svg class="ic"><use href="#i-chat"/></svg></span>
-                    <span><small>WhatsApp · fastest</small><strong>{{ $settings['phone'] }}</strong></span>
+                    <span><small>WhatsApp · fastest</small><strong>{{ $waShown }}</strong></span>
                     <svg class="ic channel__go"><use href="#i-arrow"/></svg>
                 </a>
             </li>
