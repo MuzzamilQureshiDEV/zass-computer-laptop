@@ -55,7 +55,7 @@ class StoreSettings extends Page implements HasForms
                     Forms\Components\TextInput::make('map_url')->label('Google Maps link')->url()
                         ->helperText('Paste the Share link of your shop from Google Maps. Leave blank to search the address.'),
                     Forms\Components\TextInput::make('map_pin')->label('Shop map pin (latitude, longitude)')
-                        ->placeholder('31.5161, 74.3435')
+                        ->placeholder('24.851054, 67.008026')
                         ->regex('/^\s*-?\d{1,2}(\.\d+)?\s*,\s*-?\d{1,3}(\.\d+)?\s*$/')
                         ->helperText('In Google Maps, right-click your shop and click the numbers at the top to copy them, then paste here. Puts the pin on the Visit store map.'),
                     Forms\Components\Textarea::make('address')->rows(2)->columnSpanFull(),

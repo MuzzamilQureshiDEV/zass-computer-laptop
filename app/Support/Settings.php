@@ -11,16 +11,16 @@ class Settings
     public const DEFAULTS = [
         'store_name' => 'Zass Computers & Laptops',
         'tagline' => 'Laptops, laptop parts & upgrades',
-        'phone' => '+92 300 0000000',
+        'phone' => '+92 21 32270823',
         'whatsapp' => '923000000000',
         'email' => 'info@zasscomputers.pk',
-        'address' => 'Shop #00, Your Market, Your City',
+        'address' => 'Shop GE 25–27, Ground Floor, Techno City Mall, Hasrat Mohani Road (off I.I. Chundrigar Road), New Chali, Karachi, 74000',
         'hours' => 'Mon–Sat · 11 AM – 9 PM',
         'opens' => '11:00',          // 24h, used for the live "Open now" badge
         'closes' => '21:00',
         'closed_on' => 'Sunday',     // day the store is shut ('' = open every day)
         'map_url' => null,           // Google Maps link; blank = search the address
-        'map_pin' => '31.5161, 74.3435', // "lat, lng" of the shop for the live map (placeholder)
+        'map_pin' => '24.851054, 67.008026', // "lat, lng" of the shop (Techno City Mall, Karachi) for the live map
         'announcement' => 'Free delivery on orders over Rs 50,000',
         'delivery_fee' => '500',
         'free_delivery_over' => '50000',
