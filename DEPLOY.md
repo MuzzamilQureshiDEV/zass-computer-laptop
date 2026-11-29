@@ -1,0 +1,82 @@
+# Zass Computers & Laptops — deploy to Hostinger
+
+Stack: **Laravel 12 + Filament 3 (admin) + MySQL**, plain CSS/JS built with Vite.
+Works on any Hostinger web-hosting plan (Premium, Business, Cloud) — no Node.js needed on the server.
+
+---
+
+## 1. Before you upload (on your PC)
+
+```bash
+npm run build                 # builds public/build (CSS + JS, ~13 KB gzipped)
+```
+
+Upload the whole `zass-store` folder **except** `node_modules`, `.env`, `database/database.sqlite`
+and `storage/logs/*`. Easiest: zip it, upload with hPanel → File Manager, then extract.
+
+## 2. Hostinger hPanel
+
+1. **Add the new domain** → Websites → Add website → *Empty PHP site* (pick PHP **8.3**).
+2. **SSL** → Security → SSL → install the free certificate.
+3. **Database** → Databases → MySQL → create a database + user. Note the three names and the password.
+4. **SSH** → Advanced → SSH Access → enable it (you'll paste a few commands).
+
+## 3. Put the app in place (SSH)
+
+Your domain lives at `~/domains/YOUR-DOMAIN/`. Upload/extract the app to
+`~/domains/YOUR-DOMAIN/zass-store`, then point the web root at Laravel's `public` folder:
+
+```bash
+cd ~/domains/YOUR-DOMAIN
+mv public_html public_html_old          # keep Hostinger's default page, just in case
+ln -s zass-store/public public_html     # the website now serves zass-store/public
+cd zass-store
+cp .env.production.example .env         # then edit .env: APP_URL, DB_*, ADMIN_EMAIL, ADMIN_PASSWORD
+composer install --no-dev --optimize-autoloader
+php artisan key:generate
+php artisan migrate --force
+php artisan db:seed --force             # creates the owner account, categories, brands, info pages
+php artisan storage:link
+php artisan optimize                    # caches config, routes, views, events
+php artisan filament:optimize           # caches admin icons/components
+```
+
+Then **remove `ADMIN_PASSWORD` from `.env`** (it was only needed once) and log in at
+`https://YOUR-DOMAIN/admin`.
+
+> Want the sample products to try things out first? Run `SEED_DEMO=true php artisan db:seed --force`
+> and delete them from the admin before launch. Sample reviews are never seeded on the live site.
+
+## 4. Speed checklist (already built in)
+
+| What | Where |
+|---|---|
+| OPcache + LiteSpeed (Hostinger default) | hPanel → Advanced → PHP Configuration → make sure **opcache** is on |
+| Config/route/view caches | `php artisan optimize` (re-run after every update) |
+| Cached catalogue queries, auto-cleared when admin saves | `app/Support/Catalog.php` |
+| Photos auto-converted to WebP + 480px thumbnails | `app/Support/ImageOptimizer.php` |
+| 1-year browser cache for CSS/JS, 30 days for images, gzip | `public/.htaccess` |
+| Instant page loads (prerender on hover/tap) | Speculation Rules in `layouts/store.blade.php` |
+| ~13 KB of CSS + JS total, no frameworks on the storefront | `resources/css`, `resources/js/app.js` |
+
+Optional extra: hPanel → **CDN** → enable Hostinger CDN for the domain.
+
+## 5. Updating the site later
+
+```bash
+# on your PC
+npm run build
+# upload changed files, then on the server:
+cd ~/domains/YOUR-DOMAIN/zass-store
+composer install --no-dev --optimize-autoloader
+php artisan migrate --force
+php artisan optimize
+```
+
+## Running locally
+
+```bash
+php artisan serve        # http://127.0.0.1:8000  ·  admin at /admin
+php artisan test         # 7 feature tests: storefront, checkout, stock, admin access
+```
+Local admin login: the `ADMIN_EMAIL` / `ADMIN_PASSWORD` values in your local `.env`.
