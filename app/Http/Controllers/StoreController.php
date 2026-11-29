@@ -29,7 +29,13 @@ class StoreController extends Controller
                 'newest' => $card()->latest()->limit(10)->get(),
                 'best' => $best,
                 'bestCats' => $best->pluck('category.name')->filter()->unique()->values(),
-                'finder' => collect(Product::USES)->map(fn ($label, $use) => $card()->whereJsonContains('use_tags', $use)->orderByDesc('sold_count')->limit(3)->get()),
+                // Filtered in PHP, not with a JSON query — older SQLite builds (e.g. on Vercel) have no JSON functions.
+                'finder' => (function () use ($card) {
+                    $tagged = $card()->addSelect('use_tags')->whereNotNull('use_tags')->orderByDesc('sold_count')->get();
+
+                    return collect(Product::USES)->map(fn ($label, $use) => $tagged
+                        ->filter(fn ($p) => in_array($use, $p->use_tags ?? [], true))->take(3)->values());
+                })(),
                 'brands' => Brand::active()->get(['id', 'name', 'slug']),
                 'reviews' => Testimonial::where('is_active', true)->orderBy('sort_order')->limit(6)->get(),
             ];
