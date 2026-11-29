@@ -16,6 +16,16 @@ use Illuminate\Support\Facades\DB;
 
 define('LARAVEL_START', microtime(true));
 
+// Vercel may hand variables to PHP through getenv(), $_ENV or $_SERVER — make them visible everywhere.
+foreach ([$_SERVER, $_ENV] as $source) {
+    foreach ($source as $k => $v) {
+        if (is_string($v) && preg_match('/^[A-Z][A-Z0-9_]*$/', $k) && getenv($k) === false) {
+            putenv("$k=$v");
+            $_ENV[$k] = $v;
+        }
+    }
+}
+
 $env = function (string $key, string $value): void {
     if (getenv($key) === false || getenv($key) === '') {
         putenv("$key=$value");
@@ -65,7 +75,8 @@ $fail = function (string $title, string $body): never {
 };
 
 if (! getenv('APP_KEY')) {
-    $fail('APP_KEY is missing', 'Add an <b>APP_KEY</b> environment variable in Vercel → Settings → Environment Variables, then redeploy.');
+    $fail('APP_KEY is missing', 'Add an <b>APP_KEY</b> environment variable in Vercel → Settings → Environment Variables '
+        .'(tick <b>Production</b>), then open Deployments and <b>Redeploy</b> the latest one.');
 }
 
 foreach (['bootstrap', 'storage/app/public', 'storage/framework/cache/data', 'storage/framework/views', 'storage/framework/sessions', 'storage/logs'] as $dir) {
