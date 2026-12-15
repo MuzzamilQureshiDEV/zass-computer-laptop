@@ -1,0 +1,14 @@
+# Shared hosting (Hostinger): the whole repo sits in public_html, so send every
+# request into Laravel's public/ folder. Nothing outside public/ (.env, vendor,
+# storage, source code) can be reached from the web.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L,QSA]
+</IfModule>
+
+# Fallback if mod_rewrite were ever off: refuse to list or serve anything here.
+Options -Indexes
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>

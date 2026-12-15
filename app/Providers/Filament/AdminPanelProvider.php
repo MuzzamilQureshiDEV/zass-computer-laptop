@@ -29,6 +29,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+            ->profile(isSimple: false) // owner can change their email/password from the top-right menu
             ->spa() // instant page switches inside the dashboard
             ->brandName('Zass Admin')
             ->brandLogo(asset('img/logo.svg'))

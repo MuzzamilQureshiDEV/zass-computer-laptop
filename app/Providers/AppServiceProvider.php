@@ -22,6 +22,15 @@ class AppServiceProvider extends ServiceProvider
         // Catch N+1 queries during development only.
         Model::preventLazyLoading(! $this->app->isProduction());
 
+        // On shared hosting the app is served through the root .htaccess → public/ rewrite.
+        // Pin generated links to APP_URL so they never pick up a "/public" prefix.
+        if ($this->app->isProduction() && str_starts_with((string) config('app.url'), 'http')) {
+            \Illuminate\Support\Facades\URL::forceRootUrl(config('app.url'));
+            if (str_starts_with(config('app.url'), 'https://')) {
+                \Illuminate\Support\Facades\URL::forceScheme('https');
+            }
+        }
+
         // Shared storefront data, computed once per request and reused by every view/partial.
         View::composer(['layouts.store', 'store.*', 'errors.*'], function ($view) {
             static $shared = null;
