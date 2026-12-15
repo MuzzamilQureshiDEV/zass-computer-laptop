@@ -12,15 +12,16 @@ use Illuminate\Support\Str;
  * (no SSH needed). Everything runs in this one PHP process because Hostinger
  * disables proc_open/exec and symlink. Safe to run again: it stops once installed.
  *
- *   php artisan zass:hostinger-install <db> <db_user> <db_password> <https://site-url>
+ *   php artisan zass:hostinger-install <db> <db_password> [--user=] [--url=]
+ * Progress is also written to storage/logs/install.log (cron output is not always kept).
  */
 class HostingerInstall extends Command
 {
     protected $signature = 'zass:hostinger-install
         {database : Full MySQL database name}
-        {user : Full MySQL user}
         {password : MySQL password}
-        {url : Public site URL, e.g. https://example.com}
+        {--user= : MySQL user (default: same as the database name)}
+        {--url= : Public site URL (default: https://<domain folder this app lives in>)}
         {--admin-email=admin@zasscomputers.pk : Login email for the owner account}';
 
     protected $description = 'First-time production setup: .env, database tables, owner account and caches';
@@ -29,12 +30,14 @@ class HostingerInstall extends Command
     {
         $marker = storage_path('app/.installed');
         if (is_file($marker)) {
-            $this->info('Already installed on '.trim(file_get_contents($marker)).' - nothing to do.');
+            $this->say('Already installed on '.trim(file_get_contents($marker)).' - nothing to do.');
 
             return self::SUCCESS;
         }
 
-        $url = rtrim($this->argument('url'), '/');
+        $url = rtrim($this->option('url') ?: 'https://'.basename(dirname(base_path())), '/');
+        $user = $this->option('user') ?: $this->argument('database');
+        $this->say('Install started '.now()->toDateTimeString().' for '.$url);
         $adminEmail = $this->option('admin-email');
         $adminPassword = Str::password(16, symbols: false);
 
@@ -52,7 +55,7 @@ class HostingerInstall extends Command
             'DB_HOST' => '127.0.0.1',
             'DB_PORT' => '3306',
             'DB_DATABASE' => $this->argument('database'),
-            'DB_USERNAME' => $this->argument('user'),
+            'DB_USERNAME' => $user,
             'DB_PASSWORD' => $this->argument('password'),
             'SESSION_DRIVER' => 'file',
             'SESSION_LIFETIME' => '10080',
@@ -86,9 +89,9 @@ class HostingerInstall extends Command
 
         try {
             DB::connection()->getPdo();
-            $this->line('OK  database connection');
+            $this->say('OK  database connection');
         } catch (\Throwable $e) {
-            $this->error('Database connection failed: '.$e->getMessage());
+            $this->say('Database connection failed: '.$e->getMessage());
 
             return self::FAILURE;
         }
@@ -98,13 +101,13 @@ class HostingerInstall extends Command
             try {
                 $code = Artisan::call($cmd, $args);
             } catch (\Throwable $e) {
-                $this->error("{$cmd} failed: ".$e->getMessage());
+                $this->say("{$cmd} failed: ".$e->getMessage());
 
                 return self::FAILURE;
             }
-            $this->line(($code === 0 ? 'OK  ' : 'ERR ').$cmd);
+            $this->say(($code === 0 ? 'OK  ' : 'ERR ').$cmd);
             if ($code !== 0) {
-                $this->error(Artisan::output());
+                $this->say(Artisan::output());
 
                 return self::FAILURE;
             }
@@ -112,15 +115,15 @@ class HostingerInstall extends Command
 
         // 3. Write .env (the admin password is never stored in it).
         $this->writeEnv($env);
-        $this->line('OK  .env written');
+        $this->say('OK  .env written');
 
         // 4. Caches. config:cache builds from the fresh .env just written.
         foreach (['config:cache', 'route:cache', 'view:cache', 'event:cache', 'filament:optimize'] as $cmd) {
             try {
                 $code = Artisan::call($cmd);
-                $this->line(($code === 0 ? 'OK  ' : 'WARN ').$cmd);
+                $this->say(($code === 0 ? 'OK  ' : 'WARN ').$cmd);
             } catch (\Throwable $e) {
-                $this->warn("WARN {$cmd}: ".Str::limit($e->getMessage(), 200));
+                $this->say("WARN {$cmd}: ".Str::limit($e->getMessage(), 200));
             }
         }
 
@@ -130,9 +133,16 @@ class HostingerInstall extends Command
         @chmod(storage_path('app/FIRST-LOGIN.txt'), 0600);
 
         file_put_contents($marker, now()->toDateTimeString());
-        $this->info('Installed. Owner login saved to storage/app/FIRST-LOGIN.txt');
+        $this->say('Installed. Owner login saved to storage/app/FIRST-LOGIN.txt');
 
         return self::SUCCESS;
+    }
+
+    private function say(string $message): void
+    {
+        $this->getOutput()->writeln($message);
+        @file_put_contents(storage_path('logs/install.log'), $message."
+", FILE_APPEND);
     }
 
     private function writeEnv(array $values): void
