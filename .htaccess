@@ -3,6 +3,14 @@
 # storage, source code) can be reached from the web.
 <IfModule mod_rewrite.c>
     RewriteEngine On
+
+    # Force HTTPS here, before the rewrite below, so the redirect keeps the
+    # visitor's real path (not /public/...).
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https
+    RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
     RewriteCond %{REQUEST_URI} !^/public/
     RewriteRule ^(.*)$ public/$1 [L,QSA]
 </IfModule>

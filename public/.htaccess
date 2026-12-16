@@ -9,7 +9,9 @@
     RewriteCond %{HTTPS} !=on
     RewriteCond %{HTTP:X-Forwarded-Proto} !https
     RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)
-    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+    # Use the original request line: after the root rewrite REQUEST_URI is /public/...
+    RewriteCond %{THE_REQUEST} ^\S+\s+(\S+)
+    RewriteRule ^ https://%{HTTP_HOST}%1 [L,R=301]
 
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
