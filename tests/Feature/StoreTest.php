@@ -23,6 +23,26 @@ class StoreTest extends TestCase
         $this->get('/does-not-exist')->assertNotFound();
     }
 
+    public function test_local_seo(): void
+    {
+        $this->get('/')->assertOk()
+            ->assertSee('"@type":"ComputerStore"', false)
+            ->assertSee('"alternateName":["Zass","Zass Computer"', false)
+            ->assertSee('Laptop Shop in Karachi', false)
+            ->assertSee('name="robots" content="index, follow', false);
+
+        $this->get('/laptop-shop-karachi')->assertOk()
+            ->assertSee('"@type":"FAQPage"', false)
+            ->assertSee('Techno City Mall, Saddar', false);
+        $this->get('/visit-us')->assertRedirect('/laptop-shop-karachi')->assertStatus(301);
+
+        $this->get('/robots.txt')->assertOk()->assertSee('Sitemap: '.url('/sitemap.xml'), false)->assertSee('Disallow: /admin');
+        $this->get('/sitemap.xml')->assertOk()->assertSee('/laptop-shop-karachi')->assertSee('<lastmod>', false);
+        $this->get('/cart')->assertSee('content="noindex, nofollow"', false);
+        $this->get('/shop?sort=newest')->assertSee('content="noindex, follow"', false);
+        $this->get('/category/laptops')->assertSee('in Karachi – Prices in Pakistan', false);
+    }
+
     public function test_hidden_product_is_not_visible(): void
     {
         $p = Product::first();

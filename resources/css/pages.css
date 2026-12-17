@@ -422,3 +422,11 @@ path.map-route[stroke-dasharray="2 10"] { animation: none; }
 }
 
 [hidden] { display: none !important; }
+
+/* Local SEO copy on home + FAQ on the shop location page */
+.local-about { max-width: 860px; }
+.local-about h2 { margin-top: 0; }
+.visit-faq { max-width: 860px; margin-top: 16px; }
+.visit-faq details { border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; margin-bottom: 10px; background: var(--bg); }
+.visit-faq summary { cursor: pointer; list-style-position: outside; }
+.visit-faq details p { margin: 10px 0 0; }

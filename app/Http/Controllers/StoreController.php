@@ -166,14 +166,15 @@ class StoreController extends Controller
     public function sitemap()
     {
         $xml = Catalog::remember('sitemap', function () {
-            $urls = collect([route('home'), route('shop'), route('deals')])
-                ->merge(Category::active()->get()->map(fn ($c) => route('category', $c)))
-                ->merge(Brand::active()->get()->map(fn ($b) => route('brand', $b)))
-                ->merge(Product::visible()->get(['slug'])->map(fn ($p) => route('product', $p)))
-                ->merge(Page::where('is_active', true)->get(['slug'])->map(fn ($p) => route('page', $p)));
+            // [url, last modified] — lastmod helps Google recrawl changed products sooner.
+            $urls = collect([[route('home'), null], [route('visit'), null], [route('shop'), null], [route('deals'), null]])
+                ->merge(Category::active()->get()->map(fn ($c) => [route('category', $c), $c->updated_at]))
+                ->merge(Brand::active()->get()->map(fn ($b) => [route('brand', $b), $b->updated_at]))
+                ->merge(Product::visible()->get(['slug', 'updated_at'])->map(fn ($p) => [route('product', $p), $p->updated_at]))
+                ->merge(Page::where('is_active', true)->get(['slug', 'updated_at'])->map(fn ($p) => [route('page', $p), $p->updated_at]));
 
             return '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-                .$urls->map(fn ($u) => '<url><loc>'.e($u).'</loc></url>')->implode('')
+                .$urls->map(fn ($u) => '<url><loc>'.e($u[0]).'</loc>'.($u[1] ? '<lastmod>'.$u[1]->toAtomString().'</lastmod>' : '').'</url>')->implode('')
                 .'</urlset>';
         });
 

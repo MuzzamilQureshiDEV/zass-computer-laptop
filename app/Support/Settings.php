@@ -33,6 +33,8 @@ class Settings
         'instagram' => null,
         'tiktok' => null,
         'youtube' => null,
+        'google_verification' => null, // Google Search Console "HTML tag" code (content="…" part only)
+        'bing_verification' => null,   // Bing Webmaster Tools meta tag code
         'rating_text' => null, // e.g. "4.9/5 from 2,000+ customers" — only fill in with real numbers
     ];
 

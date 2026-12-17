@@ -1,6 +1,9 @@
 @extends('layouts.store')
 
-@section('title', $title.' | '.$settings['store_name'])
+@section('title', ($category || $brand ? $title.' in Karachi – Prices in Pakistan' : $title).' | '.$settings['store_name'])
+@if (request()->getQueryString()) {{-- filtered / searched / paged lists: keep out of Google, canonical points to the clean page --}}
+    @section('robots', 'noindex, follow')
+@endif
 @section('description', $category?->description ?: 'Shop '.strtolower($title).' at '.$settings['store_name'].' — official warranty, cash on delivery all over Pakistan.')
 
 @section('content')

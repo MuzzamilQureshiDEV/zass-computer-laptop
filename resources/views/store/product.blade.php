@@ -8,7 +8,8 @@
     $wa = 'https://wa.me/'.preg_replace('/\D/', '', $settings['whatsapp']).'?text='.rawurlencode('Hi, I\'m interested in: '.$product->name.' (Rs '.number_format($product->price).') '.route('product', $product));
 @endphp
 
-@section('title', ($product->meta_title ?: $product->name).' | '.$settings['store_name'])
+@section('title', $product->meta_title ?: $product->name.' Price in Pakistan | '.$settings['store_name'])
+@section('og_type', 'product')
 @section('description', $product->meta_description ?: ($product->short_description ?: $product->name.' — Rs '.number_format($product->price).'. Official warranty, cash on delivery all over Pakistan.'))
 @if ($images) @section('og_image', Product::imageUrl($images[0])) @endif
 
@@ -29,6 +30,7 @@
         'availability' => $product->inStock() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
         'itemCondition' => $product->condition === 'new' ? 'https://schema.org/NewCondition' : ($product->condition === 'used' ? 'https://schema.org/UsedCondition' : 'https://schema.org/RefurbishedCondition'),
         'url' => route('product', $product),
+        'seller' => ['@type' => 'Organization', 'name' => $settings['store_name'], 'url' => url('/')],
     ],
 ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
 </script>

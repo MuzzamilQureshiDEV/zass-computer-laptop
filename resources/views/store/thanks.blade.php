@@ -1,4 +1,5 @@
 @extends('layouts.store')
+@section('robots', 'noindex, nofollow')
 
 @section('title', 'Order '.$order->number.' | '.$settings['store_name'])
 

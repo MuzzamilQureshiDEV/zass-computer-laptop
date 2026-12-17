@@ -1,5 +1,12 @@
 @extends('layouts.store')
 
+@section('title', $settings['store_name'].' – Laptop Shop in Karachi | Techno City, Saddar')
+@section('description', 'Zass Computers & Laptops: laptop shop in Techno City Mall, Saddar, Karachi. New & used laptops, MacBooks, gaming laptops, RAM, SSDs and chargers with warranty. Cash on delivery all over Pakistan.')
+
+@push('head')
+@include('store.partials.seo-business')
+@endpush
+
 @section('content')
 @php use App\Support\Art; use App\Models\Product; @endphp
 
@@ -9,7 +16,7 @@
         <div class="hero__copy reveal">
             <span class="pill"><svg class="ic"><use href="#i-shield"/></svg> Official warranty on everything new</span>
             <h1>Level up your <span class="grad">setup.</span></h1>
-            <p class="hero__sub">Gaming laptops, MacBooks and the parts to keep them running — RAM, SSDs, batteries, chargers and screens. Tested in store, delivered anywhere in Pakistan.</p>
+            <p class="hero__sub">Gaming laptops, MacBooks and the parts to keep them running — RAM, SSDs, batteries, chargers and screens. Tested at our shop in Techno City, Saddar, Karachi — delivered anywhere in Pakistan.</p>
             <div class="hero__cta">
                 <a href="{{ route('shop') }}" class="btn btn--primary">Shop now <svg class="ic"><use href="#i-arrow"/></svg></a>
                 <a href="https://wa.me/{{ preg_replace('/\D/', '', $settings['whatsapp']) }}?text={{ rawurlencode('Hi, I want to trade in my laptop.') }}" target="_blank" rel="noopener" class="btn btn--ghost"><svg class="ic"><use href="#i-swap"/></svg> Trade in your laptop</a>
@@ -253,6 +260,15 @@
     </div>
 </section>
 @endif
+
+{{-- About / local SEO: what people search for ("Zass", "laptops in Karachi", "laptop shop Saddar") --}}
+<section class="section section--tight">
+    <div class="container prose local-about">
+        <h2>Zass Computers &amp; Laptops — your laptop shop in Karachi</h2>
+        <p><strong>Zass Computers &amp; Laptops</strong> (Zass Computer, Zass Laptops) is a laptop shop in <strong>Techno City Mall, Saddar, Karachi</strong>, off I.I. Chundrigar Road. Walk in to try new and used laptops — HP, Dell, Lenovo, Apple MacBooks and gaming laptops — or get RAM, SSD, battery, charger and screen upgrades fitted while you wait.</p>
+        <p>Looking for <a href="{{ route('category', 'laptops') }}">laptops in Karachi</a> at honest prices? Every laptop is tested before it leaves the counter, new stock comes with official warranty, and we deliver with cash on delivery all over Pakistan. <a href="{{ route('visit') }}">Find our shop in Saddar</a> or message us on WhatsApp for today's prices.</p>
+    </div>
+</section>
 
 {{-- CTA --}}
 <section class="section section--tight">

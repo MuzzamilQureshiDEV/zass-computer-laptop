@@ -83,6 +83,14 @@ class StoreSettings extends Page implements HasForms
                     Forms\Components\TextInput::make('tiktok')->url()->prefixIcon('heroicon-o-link'),
                     Forms\Components\TextInput::make('youtube')->url()->prefixIcon('heroicon-o-link'),
                 ]),
+                Forms\Components\Tabs\Tab::make('Google & SEO')->icon('heroicon-o-magnifying-glass')->schema([
+                    Forms\Components\TextInput::make('google_verification')->label('Google Search Console code')
+                        ->helperText('Search Console → Add property → HTML tag. Paste only the code inside content="…".')
+                        ->dehydrateStateUsing(fn ($state) => $state ? (preg_match('/content="([^"]+)"/', $state, $m) ? $m[1] : trim($state)) : null),
+                    Forms\Components\TextInput::make('bing_verification')->label('Bing Webmaster code')
+                        ->helperText('Optional. Bing Webmaster Tools → HTML meta tag. Paste only the content code.')
+                        ->dehydrateStateUsing(fn ($state) => $state ? (preg_match('/content="([^"]+)"/', $state, $m) ? $m[1] : trim($state)) : null),
+                ]),
             ]),
         ]);
     }

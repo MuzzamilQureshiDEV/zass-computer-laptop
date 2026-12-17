@@ -2,7 +2,7 @@
     $wa = 'https://wa.me/'.preg_replace('/\D/', '', $settings['whatsapp']);
     // @section values arrive HTML-escaped; decode so {{ }} below escapes them exactly once.
     $metaTitle = html_entity_decode(trim($__env->yieldContent('title')), ENT_QUOTES) ?: $settings['store_name'].' | '.$settings['tagline'];
-    $metaDesc = html_entity_decode(trim($__env->yieldContent('description')), ENT_QUOTES) ?:$settings['store_name'].' — laptops and laptop parts (RAM, SSDs, batteries, chargers, screens) with official warranty. Cash on delivery all over Pakistan.';
+    $metaDesc = html_entity_decode(trim($__env->yieldContent('description')), ENT_QUOTES) ?: $settings['store_name'].' — laptop shop in Techno City Mall, Saddar, Karachi. New & used laptops, MacBooks, RAM, SSDs, batteries and chargers with warranty. Cash on delivery all over Pakistan.';
 @endphp
 <!doctype html>
 <html lang="en" data-theme="light">
@@ -16,12 +16,22 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $metaTitle }}</title>
     <meta name="description" content="{{ $metaDesc }}">
+    <meta name="robots" content="@yield('robots', 'index, follow, max-image-preview:large')">
     <link rel="canonical" href="{{ url()->current() }}">
+    @if (! empty($settings['google_verification']))<meta name="google-site-verification" content="{{ $settings['google_verification'] }}">@endif
+    @if (! empty($settings['bing_verification']))<meta name="msvalidate.01" content="{{ $settings['bing_verification'] }}">@endif
+    <meta name="geo.region" content="PK-SD">
+    <meta name="geo.placename" content="Karachi">
+    <meta property="og:type" content="@yield('og_type', 'website')">
+    <meta property="og:locale" content="en_PK">
     <meta property="og:site_name" content="{{ $settings['store_name'] }}">
     <meta property="og:title" content="{{ $metaTitle }}">
     <meta property="og:description" content="{{ $metaDesc }}">
     <meta property="og:url" content="{{ url()->current() }}">
     @hasSection('og_image')<meta property="og:image" content="@yield('og_image')">@endif
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $metaTitle }}">
+    <meta name="twitter:description" content="{{ $metaDesc }}">
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
     <link rel="apple-touch-icon" href="{{ asset('img/logo-icon.svg') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">

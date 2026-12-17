@@ -1,4 +1,5 @@
 @extends('layouts.store')
+@section('robots', 'noindex, nofollow')
 
 @section('title', 'Saved items | '.$settings['store_name'])
 

@@ -27,10 +27,28 @@
         'repair' => ['Battery & screen', 'i-shield'],
         'bulk' => ['Office / bulk order', 'i-grid'],
     ];
+
+    // Shown on the page and sent to Google as FAQ data.
+    $faq = [
+        ['Where is Zass Computers & Laptops in Karachi?',
+         'Our laptop shop is in Techno City Mall, Hasrat Mohani Road, off I.I. Chundrigar Road in Saddar, Karachi. Full address: '.$settings['address'].'.'],
+        ['What are your shop timings?',
+         'We are open '.$settings['hours'].'. WhatsApp messages sent after hours are answered the next morning.'],
+        ['Do you sell new and used laptops?',
+         'Yes. We sell new laptops with official warranty and tested used laptops — HP, Dell, Lenovo, Apple MacBooks and gaming laptops — plus RAM, SSDs, batteries, chargers and screens.'],
+        ['Can I get my laptop upgraded at the shop?',
+         'Yes. Bring your laptop to our Saddar shop and we can fit RAM or an SSD, clone your data and swap batteries or screens, usually while you wait.'],
+        ['Do you deliver outside Karachi?',
+         'Yes. We deliver all over Pakistan with cash on delivery or bank transfer.'],
+    ];
 @endphp
 
-@section('title', 'Visit the store | '.$settings['store_name'])
-@section('description', 'Visit '.$settings['store_name'].' at '.$settings['address'].'. Try laptops before you buy, get RAM and SSD upgrades while you wait, or message us on WhatsApp.')
+@push('head')
+@include('store.partials.seo-business', ['faq' => $faq])
+@endpush
+
+@section('title', 'Laptop Shop in Karachi – Techno City Mall, Saddar | Zass Computers & Laptops')
+@section('description', 'Visit Zass Computers & Laptops, a laptop shop in Techno City Mall, Saddar, Karachi. Try new & used laptops before you buy, get RAM and SSD upgrades while you wait, or WhatsApp us.')
 
 @section('content')
 <div class="container visit" data-visit
@@ -38,9 +56,9 @@
 
     {{-- Page head --}}
     <header class="page-top visit__head">
-        <nav class="crumbs" aria-label="Breadcrumb"><a href="{{ route('home') }}">Home</a><span aria-hidden="true">/</span><span>Visit store</span></nav>
-        <h1 class="page-title">Visit the store<span class="dot-red">.</span></h1>
-        <p class="visit__lead">One counter for laptops, parts and quick upgrades. Drop in, call or send a WhatsApp — whatever suits you.</p>
+        <nav class="crumbs" aria-label="Breadcrumb"><a href="{{ route('home') }}">Home</a><span aria-hidden="true">/</span><span>Laptop shop in Karachi</span></nav>
+        <h1 class="page-title">Our laptop shop in Karachi<span class="dot-red">.</span></h1>
+        <p class="visit__lead">Find us in Techno City Mall, Saddar — one counter for laptops, parts and quick upgrades. Drop in, call or send a WhatsApp, whatever suits you.</p>
         <ul class="visit__chips" role="list">
             <li><svg class="ic"><use href="#i-shield"/></svg> Official warranty</li>
             <li><svg class="ic"><use href="#i-truck"/></svg> Delivery all over Pakistan</li>
@@ -158,6 +176,21 @@
             <div><span class="visit-why__ic"><svg class="ic"><use href="#i-bolt"/></svg></span><h3>Upgrades on the spot</h3><p>Pick your RAM or SSD and we'll fit it, test it and clone your data while you wait.</p></div>
             <div><span class="visit-why__ic"><svg class="ic"><use href="#i-swap"/></svg></span><h3>Trade in, trade up</h3><p>Bring your old laptop for an on-the-spot price that goes straight off your new one.</p></div>
             <div><span class="visit-why__ic"><svg class="ic"><use href="#i-shield"/></svg></span><h3>Honest prices</h3><p>Send a model name and we'll confirm the price and what's on the shelf today.</p></div>
+        </div>
+    </section>
+
+    {{-- Finding us + FAQ (local search: "laptop in Saddar", "laptop in Techno City") --}}
+    <section class="visit-sec" aria-labelledby="faqTitle">
+        <span class="visit-tag"><svg class="ic"><use href="#i-pin"/></svg> Finding us</span>
+        <h2 id="faqTitle" class="visit-sec__title">Laptops in Saddar, at Techno City Mall.</h2>
+        <p class="visit-sec__sub">We're on the ground floor of Techno City Mall on Hasrat Mohani Road, just off I.I. Chundrigar Road in Saddar, Karachi. Not sure of the way? Tap “Get directions” above or WhatsApp us.</p>
+        <div class="prose visit-faq">
+            @foreach ($faq as [$q, $a])
+                <details @if($loop->first) open @endif>
+                    <summary><strong>{{ $q }}</strong></summary>
+                    <p>{{ $a }}</p>
+                </details>
+            @endforeach
         </div>
     </section>
 
